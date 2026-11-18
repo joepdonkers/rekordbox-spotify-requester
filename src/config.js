@@ -38,12 +38,16 @@ export const config = {
   cooldownMinutes: positive(env.REQUEST_COOLDOWN_MINUTES, 5),
   ipMaxPerCooldown: positive(env.IP_MAX_PER_COOLDOWN, 10),
   maxQueue: positive(env.MAX_QUEUE, 25),
+  desktopNotifications: env.DESKTOP_NOTIFICATIONS !== '0',
+  notificationSound: env.DESKTOP_NOTIFICATION_SOUND === '1',
   spotify: {
     mock: env.SPOTIFY_MOCK === '1',
     clientId: (env.SPOTIFY_CLIENT_ID || '').trim(),
     clientSecret: (env.SPOTIFY_CLIENT_SECRET || '').trim(),
     redirectUri: (env.SPOTIFY_REDIRECT_URI || `http://127.0.0.1:${port}/auth/callback`).trim(),
     playlistId: parsePlaylistId(env.SPOTIFY_PLAYLIST_ID),
+    // Country code: search only returns tracks playable in this country.
+    market: /^[A-Z]{2}$/.test((env.SPOTIFY_MARKET || '').trim().toUpperCase()) ? env.SPOTIFY_MARKET.trim().toUpperCase() : 'NL',
   },
 };
 

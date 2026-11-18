@@ -479,11 +479,11 @@ dialog::backdrop {
   color: var(--muted);
 }
 
-details.settings {
+details.fold {
   margin-top: 28px;
 }
 
-details.settings summary {
+details.fold summary {
   cursor: pointer;
   font-weight: 700;
   padding: 8px 2px;
@@ -523,7 +523,7 @@ details.settings summary {
   gap: 8px;
 }
 
-.settings .card + .card {
+.fold .card + .card {
   margin-top: 12px;
 }
 
@@ -566,4 +566,22 @@ details.settings summary {
   .req-actions button {
     padding: 10px;
   }
+}
+
+.pill.stepper {
+  padding: 0 2px;
+  gap: 2px;
+}
+
+.pill.stepper button {
+  background: transparent;
+  border: 0;
+  padding: 4px 10px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.pill.stepper button:disabled {
+  color: var(--muted);
 }

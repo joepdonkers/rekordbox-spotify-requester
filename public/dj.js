@@ -104,10 +104,7 @@ function renderQueue(items, fresh) {
       text.append(el('div', 'track-title', r.title), el('div', 'track-artist', r.artists), whoLine(r, { showTime: true }));
 
       const actions = el('div', 'req-actions');
-      actions.append(
-        actionButton('✓', 'good', 'Gedraaid: haal uit playlist', () => post(`/api/dj/requests/${r.id}/played`)),
-        actionButton('✕', 'danger', 'Weghalen zonder te draaien', () => post(`/api/dj/requests/${r.id}/remove`)),
-      );
+      actions.append(actionButton('Weg', null, 'Uit de wachtrij en de Spotify-playlist halen', () => post(`/api/dj/requests/${r.id}/remove`)));
 
       li.append(el('span', 'pos', String(i + 1)), artNode(r), text, actions);
       return li;
@@ -118,7 +115,7 @@ function renderQueue(items, fresh) {
 function renderRecent(items) {
   const list = $('recent');
   if (!items.length) {
-    list.replaceChildren(el('li', 'empty', 'Hier komen nummers die je hebt afgevinkt.'));
+    list.replaceChildren(el('li', 'empty', 'Hier komen nummers die je weghaalt.'));
     return;
   }
   list.replaceChildren(
@@ -149,16 +146,23 @@ function render() {
   toggle.className = s.open ? '' : 'primary';
 
   $('count-pill').textContent = `${s.queued.length} / ${s.maxQueue} in wachtrij`;
+  $('cd-label').textContent = s.cooldownMinutes === 0 ? 'Geen wachttijd' : `1 per ${s.cooldownMinutes} min`;
+  $('cd-down').disabled = !s.cooldownSteps.some((m) => m < s.cooldownMinutes);
+  $('cd-up').disabled = !s.cooldownSteps.some((m) => m > s.cooldownMinutes);
   $('mock-pill').hidden = !s.mock;
   $('spotify-banner').hidden = s.spotifyConnected;
   $('disconnect').hidden = s.mock || !s.spotifyConnected;
+  $('test-notification').hidden = !s.desktopNotifications;
 
   $('qr').innerHTML = s.qrSvg; // generated server-side by the qrcode library
   $('guest-link').textContent = s.guestUrl;
-  $('limits').textContent = `Limieten: 1 verzoek per ${s.cooldownMinutes} min per telefoon, maximaal ${s.maxQueue} nummers in de wachtrij.`;
+  $('limits').textContent = `Limieten: ${
+    s.cooldownMinutes === 0 ? 'geen wachttijd per telefoon' : `1 verzoek per ${s.cooldownMinutes} min per telefoon`
+  }, maximaal ${s.maxQueue} nummers in de wachtrij. Wachttijd aanpassen kan bovenaan met − en +.`;
 
   renderQueue(s.queued, fresh);
   renderRecent(s.recent);
+  $('recent-count').textContent = s.recent.length ? ` (${s.recent.length})` : '';
 
   const newCount = s.queued.filter((r) => Date.now() - r.createdAt < NEW_MS).length;
   document.title = newCount ? `(${newCount}) Verzoekjes · DJ` : 'Verzoekjes · DJ';
@@ -244,6 +248,31 @@ $('copy-link').addEventListener('click', async () => {
 $('new-link').addEventListener('click', async () => {
   if (!confirm('Nieuwe link maken? De oude QR-code werkt daarna niet meer.')) return;
   await post('/api/dj/new-link').catch((err) => toast(err.message, true));
+});
+
+async function stepCooldown(direction) {
+  const steps = state.cooldownSteps;
+  const next =
+    direction > 0 ? steps.find((m) => m > state.cooldownMinutes) : [...steps].reverse().find((m) => m < state.cooldownMinutes);
+  if (next == null) return;
+  try {
+    await post('/api/dj/cooldown', { minutes: next });
+    toast(next === 0 ? 'Geen wachttijd meer tussen verzoeken.' : `Wachttijd nu ${next} min per telefoon.`);
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+$('cd-down').addEventListener('click', () => stepCooldown(-1));
+$('cd-up').addEventListener('click', () => stepCooldown(1));
+
+$('test-notification').addEventListener('click', async () => {
+  try {
+    await post('/api/dj/test-notification');
+    toast('Testmelding verstuurd. Niks gezien? Check "Niet storen" in Windows.');
+  } catch (err) {
+    toast(err.message, true);
+  }
 });
 
 $('clear').addEventListener('click', async () => {

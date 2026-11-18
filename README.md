@@ -4,7 +4,7 @@ Verzoekjes zonder geschreeuw in je oor.
 
 Gasten scannen een QR-code (of tikken een NFC-tag), zoeken een nummer en sturen het in met hun naam.
 Het nummer komt direct in een Spotify-playlist die in rekordbox klaarstaat.
-Gedraaid? Eén tik op ✓ en het verdwijnt weer uit de playlist.
+Gedraaid? Eén tik op "Weg" en het verdwijnt weer uit de playlist.
 
 > Status: versie 0.1 werkt in mock-modus (zonder Spotify). Nog niet getest met een echt Spotify-account.
 
@@ -56,7 +56,7 @@ Je hebt Spotify Premium nodig (eis van Spotify voor Development Mode, en voor re
                                    playlist "Verzoekjes"  ──►  8. Dashboard: "Nieuw verzoek!"
                                                                9. Refresh playlist in rekordbox
                                                               10. Draait het nummer
-                               12. Haalt het uit de      ◄──  11. Tikt ✓ op het dashboard
+                               12. Haalt het uit de      ◄──  11. Tikt "Weg" op het dashboard
                                    Spotify-playlist
 ```
 
@@ -73,18 +73,30 @@ Je hebt Spotify Premium nodig (eis van Spotify voor Development Mode, en voor re
 ### DJ-dashboard (`/dj`)
 
 - Per verzoek: titel, artiest, **naam**, **tijd**, badge **NIEUW** (eerste 3 min) en **2×** bij dubbele aanvragen.
-- ✓ = gedraaid, ✕ = weghalen zonder draaien. Allebei halen het nummer uit de Spotify-playlist.
-- ↺ zet een afgevinkt nummer terug (onderaan).
+- **Weg** haalt het nummer uit de wachtrij én de Spotify-playlist (gedraaid of overgeslagen, maakt niet uit).
+- Onderaan staat de ingeklapte lijst **Weggehaald**. ↺ zet een nummer terug (onderaan de playlist), voor als je verkeerd tikt.
 - Live updates, melding + trilling bij een nieuw verzoek, scherm blijft aan.
 - **Pauzeren**: gasten kunnen tijdelijk niks aanvragen.
+- **− en +** bovenaan: wachttijd per telefoon live aanpassen (0 tot 60 min). Blijft bewaard na een herstart.
 - **Nieuwe link maken**: oude QR-code werkt niet meer. Doe dit per avond.
 - **Wachtrij leegmaken**: alles eruit, ook uit Spotify.
+
+### Windows-melding
+
+Draait de app op je Windows-laptop, dan krijg je bij elk verzoek een Windows-melding: titel, artiest en wie het aanvroeg. Klik erop om het dashboard te openen.
+Zo kun je rekordbox op je enige scherm houden; het dashboard hoeft niet open te staan.
+
+- De melding is standaard **stil**. Windows speelt geluid af op je standaard-geluidsapparaat, en dat kan je DJ-controller zijn (= de speakers in de zaal).
+  Geluid aan: `DESKTOP_NOTIFICATION_SOUND=1` in `.env`. Check eerst bij het luidsprekericoon rechtsonder dat daar je laptop-speakers of koptelefoon staan, niet je controller.
+- Zie je niks terwijl rekordbox op volledig scherm staat? Windows zet dan "Niet storen" aan. Uitzetten: Instellingen > Systeem > Meldingen > Niet storen automatisch inschakelen > vinkje weg bij **Bij gebruik van een app in volledig scherm**.
+- Test het met **Test Windows-melding** onder "QR-code & instellingen".
+- Uitzetten: `DESKTOP_NOTIFICATIONS=0` in `.env`.
 
 ### Anti-spam
 
 | Regel | Standaard | Instelling in `.env` |
 |---|---|---|
-| Verzoeken per telefoon | 1 per 5 min (via cookie) | `REQUEST_COOLDOWN_MINUTES` |
+| Verzoeken per telefoon | 1 per 5 min (via cookie) | `REQUEST_COOLDOWN_MINUTES` (beginwaarde). Live aan te passen met − en + bovenaan het dashboard, 0 = geen wachttijd |
 | Verzoeken per netwerk (IP) | 10 per 5 min | `IP_MAX_PER_COOLDOWN` |
 | Maximale wachtrij | 25 nummers | `MAX_QUEUE` |
 | Dubbel verzoek | wordt een teller, geen extra regel | – |
@@ -124,6 +136,7 @@ src/
   server.js    routes, limieten, DJ-login, live updates
   spotify.js   Spotify-koppeling + mock-modus
   db.js        SQLite: verzoeken, aanvragers, instellingen
+  notify.js    Windows-melding bij nieuw verzoek
   config.js    leest .env
 public/
   guest.*      gastpagina (/r/<code>)
@@ -141,7 +154,7 @@ public/
 | Gedraaid nummer in Spotify-geschiedenis? | ❌ Nee, rekordbox meldt niks aan Spotify |
 | Gedraaid nummer in rekordbox History? | ✅ Ja |
 
-Gevolg: "gedraaid" is in v0.1 een tik op ✓. Automatisch kan later via de rekordbox History.
+Gevolg: "gedraaid" is in v0.1 een tik op "Weg". Automatisch kan later via de rekordbox History.
 
 ---
 

@@ -7,6 +7,7 @@ import QRCode from 'qrcode';
 import { config, configProblems } from './config.js';
 import * as store from './db.js';
 import * as spotify from './spotify.js';
+import { desktopNotificationsEnabled, notifyDesktop } from './notify.js';
 
 const problems = configProblems();
 if (problems.length) {
@@ -87,9 +88,16 @@ function guestUrl(req) {
   return `${base}/r/${store.getSetting('event_code')}`;
 }
 
+// Minutes between requests per phone. Set live from the dashboard; .env is only the starting value.
+const COOLDOWN_STEPS = [0, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60];
+function cooldownMinutes() {
+  const stored = store.getSetting('cooldown_minutes');
+  return stored == null ? config.cooldownMinutes : Number(stored);
+}
+
 // How long this device/IP still has to wait ({ seconds: 0 } if it may request now).
 function cooldown(device, ip) {
-  const windowMs = config.cooldownMinutes * 60 * 1000;
+  const windowMs = cooldownMinutes() * 60 * 1000;
   const now = Date.now();
   const since = now - windowMs;
   const last = store.lastRequestAtByDevice(device, since);
@@ -175,7 +183,7 @@ app.get('/api/guest/status', (req, res) => {
   const problem = eventProblem(String(req.query.code || ''));
   if (problem) return res.status(problem.status).json({ error: problem.error });
   const wait = cooldown(deviceId(req, res), clientIp(req));
-  res.json({ ok: true, cooldownSeconds: wait.seconds, cooldownReason: wait.reason, cooldownMinutes: config.cooldownMinutes });
+  res.json({ ok: true, cooldownSeconds: wait.seconds, cooldownReason: wait.reason, cooldownMinutes: cooldownMinutes() });
 });
 
 app.get('/api/guest/search', async (req, res) => {
@@ -208,7 +216,7 @@ app.post('/api/guest/request', async (req, res) => {
 
   const device = deviceId(req, res);
   const ip = clientIp(req);
-  const cooldownTotal = config.cooldownMinutes * 60;
+  const cooldownTotal = cooldownMinutes() * 60;
 
   try {
     const result = await serial(async () => {
@@ -253,7 +261,16 @@ app.post('/api/guest/request', async (req, res) => {
       };
     });
 
-    if (result.status === 200) broadcast();
+    if (result.status === 200) {
+      broadcast();
+      const { track, duplicate, count } = result.body;
+      notifyDesktop({
+        title: `🎧 ${track.title} – ${track.artists}`,
+        body: duplicate
+          ? `Nog een aanvraag, van ${name} (${count}×)`
+          : `Aangevraagd door ${name}. Refresh je playlist in rekordbox.`,
+      });
+    }
     res.status(result.status).json(result.body);
   } catch (err) {
     spotifyFailure(res, err);
@@ -303,8 +320,10 @@ app.get('/api/dj/state', requireDj, async (req, res) => {
     mock: spotify.isMock(),
     guestUrl: url,
     qrSvg: await QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }),
-    cooldownMinutes: config.cooldownMinutes,
+    cooldownMinutes: cooldownMinutes(),
+    cooldownSteps: COOLDOWN_STEPS,
     maxQueue: config.maxQueue,
+    desktopNotifications: desktopNotificationsEnabled(),
     queued: store.listQueued(),
     recent: store.listRecent(20),
   });
@@ -356,6 +375,22 @@ app.post(
 app.post('/api/dj/open', requireDj, (req, res) => {
   store.setSetting('requests_open', req.body?.open ? '1' : '0');
   broadcast();
+  res.json({ ok: true });
+});
+
+app.post('/api/dj/cooldown', requireDj, (req, res) => {
+  const minutes = Number(req.body?.minutes);
+  if (!Number.isInteger(minutes) || minutes < 0 || minutes > 120) {
+    return res.status(400).json({ error: 'Kies een wachttijd tussen 0 en 120 minuten.' });
+  }
+  store.setSetting('cooldown_minutes', minutes);
+  broadcast();
+  res.json({ ok: true });
+});
+
+app.post('/api/dj/test-notification', requireDj, (req, res) => {
+  if (!desktopNotificationsEnabled()) return res.status(400).json({ error: 'Windows-meldingen staan uit (DESKTOP_NOTIFICATIONS=0) of dit is geen Windows.' });
+  notifyDesktop({ title: '🎧 Testmelding', body: 'Zo ziet een nieuw verzoek eruit. Klik om het dashboard te openen.' });
   res.json({ ok: true });
 });
 

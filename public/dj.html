@@ -30,6 +30,11 @@
         <div class="statusbar">
           <span id="open-pill" class="pill"><span class="dot"></span><span></span></span>
           <span id="count-pill" class="pill"></span>
+          <span class="pill stepper" title="Wachttijd per telefoon tussen twee verzoeken">
+            <button id="cd-down" type="button" aria-label="Kortere wachttijd">−</button>
+            <span id="cd-label"></span>
+            <button id="cd-up" type="button" aria-label="Langere wachttijd">+</button>
+          </span>
           <span id="mock-pill" class="pill warn" hidden>MOCK-modus</span>
           <span class="spacer"></span>
           <span id="conn-pill" class="pill"><span class="dot"></span><span>Live</span></span>
@@ -47,12 +52,13 @@
         </div>
         <ul id="queue" class="queue"></ul>
 
-        <div class="section-title">
-          <h2>Net gedraaid / weggehaald</h2>
-        </div>
-        <ul id="recent" class="queue recent"></ul>
+        <details class="fold">
+          <summary>Weggehaald<span id="recent-count"></span></summary>
+          <p class="muted" style="font-size: 14px; margin: 0 2px 10px">Per ongeluk weggehaald? ↺ zet het terug, onderaan de playlist.</p>
+          <ul id="recent" class="queue recent"></ul>
+        </details>
 
-        <details class="settings">
+        <details class="fold">
           <summary>QR-code &amp; instellingen</summary>
           <div class="card">
             <div class="qr-box">
@@ -73,6 +79,7 @@
           <div class="card">
             <p id="limits" class="muted" style="margin-top: 0"></p>
             <div class="stack">
+              <button id="test-notification" type="button">Test Windows-melding</button>
               <button id="clear" class="danger" type="button">Wachtrij leegmaken (ook uit Spotify)</button>
               <button id="disconnect" class="danger" type="button">Spotify ontkoppelen</button>
               <button id="logout" type="button">Uitloggen</button>

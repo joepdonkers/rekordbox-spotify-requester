@@ -119,7 +119,8 @@ function toTrack(t) {
 
 export async function searchTracks(query) {
   if (isMock()) return mockSearch(query);
-  const params = new URLSearchParams({ q: query, type: 'track', limit: '10', market: 'from_token' });
+  // An explicit market instead of 'from_token': that one needs the extra user-read-private scope.
+  const params = new URLSearchParams({ q: query, type: 'track', limit: '10', market: config.spotify.market });
   const data = await api('GET', `/search?${params}`);
   return (data?.tracks?.items ?? []).filter(Boolean).map(toTrack);
 }
@@ -130,7 +131,7 @@ export async function getTrack(id) {
     if (!track) throw new SpotifyError('Nummer niet gevonden.', 404);
     return track;
   }
-  return toTrack(await api('GET', `/tracks/${encodeURIComponent(id)}?market=from_token`));
+  return toTrack(await api('GET', `/tracks/${encodeURIComponent(id)}?market=${config.spotify.market}`));
 }
 
 export async function addToPlaylist(uri) {
