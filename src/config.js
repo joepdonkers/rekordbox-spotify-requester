@@ -38,6 +38,8 @@ export const config = {
   cooldownMinutes: positive(env.REQUEST_COOLDOWN_MINUTES, 5),
   ipMaxPerCooldown: positive(env.IP_MAX_PER_COOLDOWN, 10),
   maxQueue: positive(env.MAX_QUEUE, 25),
+  // How often to re-read the Spotify playlist; tracks deleted there (e.g. in rekordbox) leave the queue. 0 = off.
+  playlistSyncSeconds: env.PLAYLIST_SYNC_SECONDS === '0' ? 0 : Math.max(5, positive(env.PLAYLIST_SYNC_SECONDS, 15)),
   desktopNotifications: env.DESKTOP_NOTIFICATIONS !== '0',
   notificationSound: env.DESKTOP_NOTIFICATION_SOUND === '1',
   spotify: {

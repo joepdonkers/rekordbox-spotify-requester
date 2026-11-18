@@ -135,16 +135,58 @@ export async function getTrack(id) {
 }
 
 export async function addToPlaylist(uri) {
-  if (isMock()) return console.log(`[mock] + playlist: ${uri}`);
+  if (isMock()) {
+    mockPlaylist.add(uri);
+    return console.log(`[mock] + playlist: ${uri}`);
+  }
   await api('POST', `/playlists/${config.spotify.playlistId}/items`, { uris: [uri] });
 }
 
 export async function removeFromPlaylist(uri) {
-  if (isMock()) return console.log(`[mock] - playlist: ${uri}`);
+  if (isMock()) {
+    mockPlaylist.delete(uri);
+    return console.log(`[mock] - playlist: ${uri}`);
+  }
   await api('DELETE', `/playlists/${config.spotify.playlistId}/items`, { items: [{ uri }] });
 }
 
+// Every track URI currently in the request playlist (all pages).
+export async function getPlaylistUris() {
+  if (isMock()) return new Set(mockPlaylist);
+  const uris = new Set();
+  let path = `/playlists/${config.spotify.playlistId}/items?limit=50&offset=0`;
+  while (path) {
+    const page = await api('GET', path);
+    const entries = page?.items ?? [];
+    let parsed = 0;
+    for (const entry of entries) {
+      // Feb 2026 renamed several playlist fields; accept both the old and the new name.
+      const uri = (entry?.item ?? entry?.track)?.uri;
+      if (uri) {
+        uris.add(uri);
+        parsed += 1;
+      }
+    }
+    // Entries we can't read must never look like an empty playlist: that would empty the whole queue.
+    if (entries.length && !parsed) throw new SpotifyError('Onbekend formaat van de playlist bij Spotify.', 500);
+    path = page?.next ? page.next.replace(API, '') : null;
+  }
+  return uris;
+}
+
+// Mock mode only: pretend the DJ deleted a track in rekordbox.
+export function mockDeleteFromPlaylist(uri) {
+  mockPlaylist.delete(uri);
+}
+
+// Mock mode only: after a restart the fake playlist should match the queue in the database.
+export function mockSeedPlaylist(uris) {
+  for (const uri of uris) mockPlaylist.add(uri);
+}
+
 // --- mock mode (SPOTIFY_MOCK=1): test the whole flow without a Spotify account
+
+const mockPlaylist = new Set();
 
 const MOCK_TRACKS = [
   ['Midnight Lasers', 'Neon Harbor'],

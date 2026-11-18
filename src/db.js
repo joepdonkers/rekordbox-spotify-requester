@@ -45,6 +45,11 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_requesters_ip ON requesters (ip, created_at);
 `);
 
+// Migration: who took a track out of the queue ('dj' via the dashboard, 'playlist' = gone from Spotify, e.g. deleted in rekordbox).
+if (!db.prepare('PRAGMA table_info(requests)').all().some((c) => c.name === 'removed_by')) {
+  db.exec('ALTER TABLE requests ADD COLUMN removed_by TEXT');
+}
+
 // --- settings -------------------------------------------------------------
 
 export function getSetting(key) {
@@ -95,14 +100,14 @@ export function requesterCount(requestId) {
   return db.prepare('SELECT COUNT(*) AS n FROM requesters WHERE request_id = ?').get(requestId).n;
 }
 
-export function setStatus(id, status) {
-  db.prepare('UPDATE requests SET status = ?, updated_at = ? WHERE id = ?').run(status, Date.now(), id);
+export function setStatus(id, status, removedBy = 'dj') {
+  db.prepare('UPDATE requests SET status = ?, removed_by = ?, updated_at = ? WHERE id = ?').run(status, removedBy, Date.now(), id);
 }
 
 // Back in the queue goes to the bottom, same as in the Spotify playlist.
 export function requeue(id) {
   const now = Date.now();
-  db.prepare("UPDATE requests SET status = 'queued', created_at = ?, updated_at = ? WHERE id = ?").run(now, now, id);
+  db.prepare("UPDATE requests SET status = 'queued', removed_by = NULL, created_at = ?, updated_at = ? WHERE id = ?").run(now, now, id);
 }
 
 export function countQueued() {
@@ -140,6 +145,7 @@ function withRequesters(rows) {
     albumArt: r.album_art,
     durationMs: r.duration_ms,
     status: r.status,
+    removedBy: r.removed_by,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
     requesters: byRequest.get(r.id) ?? [],

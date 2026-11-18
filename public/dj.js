@@ -122,7 +122,12 @@ function renderRecent(items) {
     ...items.map((r) => {
       const li = el('li', 'req');
       const text = el('div', 'track-text');
-      const status = r.status === 'played' ? `gedraaid om ${clock(r.updatedAt)}` : `weggehaald om ${clock(r.updatedAt)}`;
+      const status =
+        r.removedBy === 'playlist'
+          ? `uit de playlist verwijderd (rekordbox/Spotify) om ${clock(r.updatedAt)}`
+          : r.status === 'played'
+            ? `gedraaid om ${clock(r.updatedAt)}`
+            : `weggehaald om ${clock(r.updatedAt)}`;
       text.append(el('div', 'track-title', r.title), el('div', 'track-artist', r.artists), whoLine(r, { showTime: false }), el('div', 'status', status));
       const actions = el('div', 'req-actions');
       actions.append(actionButton('↺', null, 'Terugzetten in de wachtrij', () => post(`/api/dj/requests/${r.id}/requeue`)));
@@ -153,6 +158,13 @@ function render() {
   $('spotify-banner').hidden = s.spotifyConnected;
   $('disconnect').hidden = s.mock || !s.spotifyConnected;
   $('test-notification').hidden = !s.desktopNotifications;
+  $('queue-sub').textContent = s.playlistSync.seconds
+    ? 'zelfde volgorde als je playlist · verwijderen in rekordbox werkt ook'
+    : 'zelfde volgorde als je playlist';
+  $('sync-banner').hidden = !s.playlistSync.error;
+  $('sync-banner').textContent = s.playlistSync.error
+    ? `${s.playlistSync.error} Nummers die je in rekordbox verwijdert, verdwijnen nu niet vanzelf van het dashboard.`
+    : '';
 
   $('qr').innerHTML = s.qrSvg; // generated server-side by the qrcode library
   $('guest-link').textContent = s.guestUrl;

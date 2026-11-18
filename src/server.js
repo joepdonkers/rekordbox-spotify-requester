@@ -324,6 +324,7 @@ app.get('/api/dj/state', requireDj, async (req, res) => {
     cooldownSteps: COOLDOWN_STEPS,
     maxQueue: config.maxQueue,
     desktopNotifications: desktopNotificationsEnabled(),
+    playlistSync: { seconds: config.playlistSyncSeconds, error: playlistSync.error },
     queued: store.listQueued(),
     recent: store.listRecent(20),
   });
@@ -445,6 +446,58 @@ app.post('/api/dj/spotify/disconnect', requireDj, (req, res) => {
   broadcast();
   res.json({ ok: true });
 });
+
+// --- playlist sync ----------------------------------------------------------
+// Tracks deleted from the Spotify playlist elsewhere (e.g. in rekordbox) leave the queue as "played".
+
+const SYNC_GRACE_MS = 60 * 1000; // a just-added track may not show up in Spotify's playlist read yet
+const playlistSync = { error: null, running: false };
+
+async function syncPlaylist() {
+  if (playlistSync.running || !spotify.isConnected()) return;
+  playlistSync.running = true;
+  try {
+    const removed = await serial(async () => {
+      const queued = store.listQueued();
+      if (!queued.length) return 0;
+      const inPlaylist = await spotify.getPlaylistUris();
+      const cutoff = Date.now() - SYNC_GRACE_MS;
+      let count = 0;
+      for (const r of queued) {
+        if (r.createdAt > cutoff || inPlaylist.has(r.uri)) continue;
+        store.setStatus(r.id, 'played', 'playlist');
+        count += 1;
+      }
+      return count;
+    });
+    const hadError = playlistSync.error;
+    playlistSync.error = null;
+    if (removed) console.log(`Playlist-sync: ${removed} nummer(s) niet meer in de playlist, uit de wachtrij gehaald.`);
+    if (removed || hadError) broadcast();
+  } catch (err) {
+    const message = err.status === 429 ? 'Spotify vraagt om even te wachten.' : 'Playlist ophalen bij Spotify mislukt.';
+    if (playlistSync.error !== message) {
+      console.error(err);
+      playlistSync.error = message;
+      broadcast();
+    }
+  } finally {
+    playlistSync.running = false;
+  }
+}
+
+if (spotify.isMock()) spotify.mockSeedPlaylist(store.listQueued().map((r) => r.uri));
+if (config.playlistSyncSeconds) setInterval(syncPlaylist, config.playlistSyncSeconds * 1000).unref();
+
+if (spotify.isMock()) {
+  // Test helper: simulate deleting a track in rekordbox.
+  app.post('/api/dj/mock/delete-from-playlist/:id', requireDj, (req, res) => {
+    const request = store.getRequest(Number(req.params.id));
+    if (!request) return res.status(404).json({ error: 'Verzoek niet gevonden.' });
+    spotify.mockDeleteFromPlaylist(request.track_uri);
+    res.json({ ok: true });
+  });
+}
 
 // --- start ----------------------------------------------------------------
 

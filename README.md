@@ -76,6 +76,7 @@ Je hebt Spotify Premium nodig (eis van Spotify voor Development Mode, en voor re
 - **Weg** haalt het nummer uit de wachtrij én de Spotify-playlist (gedraaid of overgeslagen, maakt niet uit).
 - Onderaan staat de ingeklapte lijst **Weggehaald**. ↺ zet een nummer terug (onderaan de playlist), voor als je verkeerd tikt.
 - Live updates, melding + trilling bij een nieuw verzoek, scherm blijft aan.
+- **Verwijderen in rekordbox werkt ook.** Elke 15 seconden checkt de app de Spotify-playlist. Staat een nummer er niet meer in (bijv. verwijderd in rekordbox), dan gaat het vanzelf naar **Weggehaald**. Nieuwe verzoeken (jonger dan 1 minuut) slaat de check over, omdat Spotify die soms nog niet teruggeeft. Instelling: `PLAYLIST_SYNC_SECONDS` (0 = uit).
 - **Pauzeren**: gasten kunnen tijdelijk niks aanvragen.
 - **− en +** bovenaan: wachttijd per telefoon live aanpassen (0 tot 60 min). Blijft bewaard na een herstart.
 - **Nieuwe link maken**: oude QR-code werkt niet meer. Doe dit per avond.
@@ -113,10 +114,15 @@ Niet waterdicht: wie cookies wist, mag opnieuw. Met de maximale wachtrij en de p
 | Optie | Werkt voor | Nadeel |
 |---|---|---|
 | **Op je laptop** (`npm start`) | Gasten op dezelfde wifi als je laptop | Gasten op 4G/5G kunnen er niet bij |
-| **Laptop + Cloudflare Tunnel** | Iedereen, ook op 4G | Tunnel opzetten, laptop moet online zijn |
+| **Laptop + Tailscale Funnel** (gekozen) | Iedereen, ook op 4G | Tailscale installeren; adres wordt `laptopnaam.iets.ts.net` |
+| **Laptop + Cloudflare Tunnel** | Iedereen, ook op 4G | Eigen domein bij Cloudflare nodig voor een vast adres |
 | **Online hosting** (Railway, Fly.io, Render) | Iedereen, ook op 4G | Kleine maandprijs, Redirect URI moet https worden |
 
-Nog te kiezen. Voor de eerste test thuis is de laptop genoeg.
+**Plan: laptop + Tailscale Funnel** (nog op te zetten). De app blijft op de laptop, dus Windows-meldingen blijven werken.
+
+DuckDNS (zoals bij Home Assistant) werkt hier niet: dat wijst naar het internetadres van je huis, niet naar je laptop op locatie.
+
+Na het opzetten: `PUBLIC_URL` = het Funnel-adres, `TRUST_PROXY=1`, en een lange `DJ_PIN` (het dashboard is dan vanaf internet bereikbaar).
 Bij online hosting: zet `PUBLIC_URL` op het publieke adres, `TRUST_PROXY=1`, en voeg `https://<jouw-domein>/auth/callback` toe als Redirect URI.
 
 ---
