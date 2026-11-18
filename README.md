@@ -159,6 +159,7 @@ public/
 | Nummer verwijderd uit playlist | ✅ Weg na refresh |
 | Gedraaid nummer in Spotify-geschiedenis? | ❌ Nee, rekordbox meldt niks aan Spotify |
 | Gedraaid nummer in rekordbox History? | ✅ Ja |
+| Nummer verwijderd **in rekordbox** | ✅ Verdwijnt ook uit de Spotify-playlist, en de app haalt het binnen 15 s van het dashboard |
 
 Gevolg: "gedraaid" is in v0.1 een tik op "Weg". Automatisch kan later via de rekordbox History.
 
