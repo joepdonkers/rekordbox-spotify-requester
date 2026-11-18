@@ -1,0 +1,19 @@
+{
+  "name": "rekordbox-spotify-requester",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Verzoekjes via QR/NFC naar een Spotify-playlist die in rekordbox klaarstaat.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4"
+  }
+}

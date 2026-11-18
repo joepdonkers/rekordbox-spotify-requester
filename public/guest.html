@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0b12" />
+    <title>Verzoekje aanvragen</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="hero">
+        <div class="logo">🎧</div>
+        <h1>Verzoekje?</h1>
+        <p class="sub">Zoek een nummer, zet je naam erbij, klaar.</p>
+      </header>
+
+      <p id="loading" class="muted" style="text-align: center">Laden…</p>
+
+      <section id="blocked" class="card notice" hidden>
+        <p id="blocked-text"></p>
+        <button id="retry" type="button">Opnieuw proberen</button>
+      </section>
+
+      <section id="form" hidden>
+        <label class="field">
+          <span>Je naam</span>
+          <input id="name" maxlength="30" autocomplete="given-name" placeholder="Bijv. Sanne" enterkeyhint="next" />
+        </label>
+        <label class="field">
+          <span>Nummer</span>
+          <input id="q" type="search" placeholder="Titel, artiest of Spotify-link" autocomplete="off" enterkeyhint="search" />
+        </label>
+        <p id="hint" class="hint"></p>
+        <ul id="results" class="results"></ul>
+      </section>
+
+      <section id="done" class="card done" hidden>
+        <div class="big-emoji" id="done-emoji">🎉</div>
+        <h2 id="done-title">Staat erin!</h2>
+        <p id="done-text" class="muted"></p>
+        <p id="cooldown-line">
+          Je kunt over <span id="countdown" class="countdown">5:00</span> weer een nummer aanvragen.
+        </p>
+        <button id="again" class="primary big" type="button" hidden>Nog een nummer aanvragen</button>
+      </section>
+    </main>
+
+    <dialog id="confirm">
+      <h3>Dit nummer aanvragen?</h3>
+      <div class="confirm-track">
+        <div id="confirm-art" class="art">♪</div>
+        <div class="track-text">
+          <div id="confirm-title" class="track-title"></div>
+          <div id="confirm-artist" class="track-artist"></div>
+        </div>
+      </div>
+      <p class="muted" id="confirm-name"></p>
+      <p id="confirm-error" class="hint error"></p>
+      <div class="actions">
+        <button id="cancel" type="button">Terug</button>
+        <button id="send" class="primary" type="button">Aanvragen</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/static/guest.js"></script>
+  </body>
+</html>

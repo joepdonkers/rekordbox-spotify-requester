@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0b12" />
+    <title>Verzoekjes · DJ</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body class="dj">
+    <main class="wrap">
+      <section id="login" class="login card" hidden>
+        <h1 style="font-size: 24px; margin-bottom: 12px">🎧 DJ-dashboard</h1>
+        <form id="login-form">
+          <label class="field">
+            <span>Pincode</span>
+            <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required />
+          </label>
+          <p id="login-error" class="hint error"></p>
+          <button class="primary big" type="submit">Inloggen</button>
+        </form>
+      </section>
+
+      <section id="app" hidden>
+        <div class="topbar">
+          <h1>🎧 Verzoekjes</h1>
+          <button id="toggle-open" type="button"></button>
+        </div>
+
+        <div class="statusbar">
+          <span id="open-pill" class="pill"><span class="dot"></span><span></span></span>
+          <span id="count-pill" class="pill"></span>
+          <span id="mock-pill" class="pill warn" hidden>MOCK-modus</span>
+          <span class="spacer"></span>
+          <span id="conn-pill" class="pill"><span class="dot"></span><span>Live</span></span>
+        </div>
+
+        <div id="spotify-banner" class="banner" hidden>
+          Spotify is nog niet gekoppeld, dus gasten kunnen nog niks aanvragen.
+          <a id="spotify-connect" href="/auth/login" style="color: inherit; font-weight: 700">Koppel Spotify →</a>
+        </div>
+        <div id="flash-banner" class="banner" hidden></div>
+
+        <div class="section-title">
+          <h2>Wachtrij</h2>
+          <span class="muted" style="font-size: 14px">zelfde volgorde als je playlist</span>
+        </div>
+        <ul id="queue" class="queue"></ul>
+
+        <div class="section-title">
+          <h2>Net gedraaid / weggehaald</h2>
+        </div>
+        <ul id="recent" class="queue recent"></ul>
+
+        <details class="settings">
+          <summary>QR-code &amp; instellingen</summary>
+          <div class="card">
+            <div class="qr-box">
+              <div id="qr" class="qr"></div>
+              <div>
+                <strong>Link voor gasten</strong>
+                <div id="guest-link" class="link"></div>
+                <div class="stack">
+                  <button id="copy-link" type="button">Kopieer link</button>
+                  <button id="new-link" type="button">Nieuwe link maken</button>
+                </div>
+                <p class="muted" style="font-size: 13px; margin-bottom: 0">
+                  Een nieuwe link maakt de oude QR-code ongeldig. Handig per avond.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <p id="limits" class="muted" style="margin-top: 0"></p>
+            <div class="stack">
+              <button id="clear" class="danger" type="button">Wachtrij leegmaken (ook uit Spotify)</button>
+              <button id="disconnect" class="danger" type="button">Spotify ontkoppelen</button>
+              <button id="logout" type="button">Uitloggen</button>
+            </div>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="/static/dj.js"></script>
+  </body>
+</html>
